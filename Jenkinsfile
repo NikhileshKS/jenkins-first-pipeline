@@ -2,41 +2,26 @@
 pipeline {
     agent any
 
-    options {
-        skipDefaultCheckout(true)
-    }
-
     stages {
-
         stage('Checkout') {
             steps {
-                echo 'Downloading source code from GitHub'
+                echo 'Downloading source code'
                 checkout scm
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Building the web application'
-
-                bat '''
-                    if not exist app\\index.html exit /b 1
-                    if not exist dist mkdir dist
-                    copy /Y app\\index.html dist\\index.html
-                '''
-
-                echo 'Build completed successfully'
+                bat 'if not exist app\\index.html exit /b 1'
+                bat 'if not exist dist mkdir dist'
+                bat 'copy /Y app\\index.html dist\\index.html'
+                echo 'Build successful'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Running PowerShell application tests'
-
-                powershell '''
-                    $ErrorActionPreference = "Stop"
-                    ./tests/Test-App.ps1
-                '''
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\\Test-App.ps1'
             }
         }
     }
@@ -44,15 +29,6 @@ pipeline {
     post {
         success {
             echo 'CI/CD Pipeline completed successfully!'
-        }
-
-        failure {
-            echo 'Pipeline failed. Check Console Output.'
-        }
-
-        always {
-            archiveArtifacts artifacts: 'dist/**',
-                             allowEmptyArchive: true
         }
     }
 }
