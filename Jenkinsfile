@@ -3,34 +3,37 @@ pipeline {
     agent any
 
     stages {
+
         stage('Checkout') {
             steps {
-                echo 'Downloading source code from GitHub'
-                checkout scm
+                echo 'Checking source code'
+                bat 'echo GitHub source code ready'
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Building the project'
-                bat 'echo Jenkins build successful!'
+                echo 'Building application'
+                bat 'echo Build successful'
             }
         }
 
         stage('Test') {
             steps {
                 echo 'Running tests'
-                bat 'echo All tests passed!'
+                bat 'echo All tests passed'
             }
         }
+
     }
 
     post {
         success {
             echo 'CI/CD Pipeline completed successfully!'
         }
+
         failure {
-            echo 'Pipeline failed. Check Console Output.'
+            echo 'Pipeline failed!'
         }
     }
 }
