@@ -2,29 +2,43 @@
 pipeline {
     agent any
 
+    options {
+        skipDefaultCheckout(true)
+    }
+
     stages {
 
         stage('Checkout') {
             steps {
-                echo 'Checking source code'
-                bat 'echo GitHub source code ready'
+                echo 'Downloading source code from GitHub'
+                checkout scm
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Building application'
-                bat 'echo Build successful'
+                echo 'Building the web application'
+
+                bat '''
+                    if not exist app\\index.html exit /b 1
+                    if not exist dist mkdir dist
+                    copy /Y app\\index.html dist\\index.html
+                '''
+
+                echo 'Build completed successfully'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Running tests'
-                bat 'echo All tests passed'
+                echo 'Running PowerShell application tests'
+
+                powershell '''
+                    $ErrorActionPreference = "Stop"
+                    ./tests/Test-App.ps1
+                '''
             }
         }
-
     }
 
     post {
@@ -33,7 +47,12 @@ pipeline {
         }
 
         failure {
-            echo 'Pipeline failed!'
+            echo 'Pipeline failed. Check Console Output.'
+        }
+
+        always {
+            archiveArtifacts artifacts: 'dist/**',
+                             allowEmptyArchive: true
         }
     }
 }
